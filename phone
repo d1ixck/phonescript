@@ -1,0 +1,451 @@
+_G.FriendColor = Color3.fromRGB(0, 0, 255)
+_G.EnemyColor = Color3.fromRGB(255, 0, 0)
+_G.UseTeamColor = true
+
+--------------------------------------------------------------------
+-- Create Main GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ESPController"
+screenGui.Parent = game.CoreGui
+screenGui.ResetOnSpawn = false
+
+-- Main Frame (Draggable)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 200, 0, 60)
+mainFrame.Position = UDim2.new(0.5, -100, 0.5, -30)
+mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+mainFrame.BackgroundTransparency = 0.15
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Smooth corners
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 12)
+uiCorner.Parent = mainFrame
+
+-- Title text
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.new(1, -40, 1, 0)
+titleLabel.Position = UDim2.new(0, 5, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "ESP CONTROLLER"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 16
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.Parent = mainFrame
+
+-- ESP Status Text
+local statusText = Instance.new("TextLabel")
+statusText.Name = "Status"
+statusText.Size = UDim2.new(1, -40, 0, 20)
+statusText.Position = UDim2.new(0, 5, 0, 25)
+statusText.BackgroundTransparency = 1
+statusText.Text = "ESP: ON"
+statusText.TextColor3 = Color3.fromRGB(0, 255, 0)
+statusText.TextSize = 12
+statusText.TextXAlignment = Enum.TextXAlignment.Left
+statusText.Font = Enum.Font.Gotham
+statusText.Parent = mainFrame
+
+-- Hide Button (Upper Right)
+local hideButton = Instance.new("ImageButton")
+hideButton.Name = "HideButton"
+hideButton.Size = UDim2.new(0, 30, 0, 30)
+hideButton.Position = UDim2.new(1, -35, 0, 5)
+hideButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+hideButton.BackgroundTransparency = 0.3
+hideButton.BorderSizePixel = 0
+hideButton.Parent = mainFrame
+
+local hideCorner = Instance.new("UICorner")
+hideCorner.CornerRadius = UDim.new(1, 0)
+hideCorner.Parent = hideButton
+
+local hideIcon = Instance.new("TextLabel")
+hideIcon.Size = UDim2.new(1, 0, 1, 0)
+hideIcon.BackgroundTransparency = 1
+hideIcon.Text = "✕"
+hideIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+hideIcon.TextSize = 18
+hideIcon.TextScaled = true
+hideIcon.Font = Enum.Font.GothamBold
+hideIcon.Parent = hideButton
+
+-- Toggle Button (Inside main frame)
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "ToggleButton"
+toggleButton.Size = UDim2.new(0, 60, 0, 30)
+toggleButton.Position = UDim2.new(1, -70, 0, 25)
+toggleButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+toggleButton.BackgroundTransparency = 0.2
+toggleButton.BorderSizePixel = 0
+toggleButton.Text = "TOGGLE"
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.TextSize = 12
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.Parent = mainFrame
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 6)
+toggleCorner.Parent = toggleButton
+
+-- Drag functionality for phones
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = Vector2.new(input.Position.X, input.Position.Y)
+        startPos = mainFrame.Position
+    end
+end)
+
+mainFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.Touch then
+        local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
+        local newX = startPos.X.Scale + (delta.X / game:GetService("GuiService").ScreenSize.X)
+        local newY = startPos.Y.Scale + (delta.Y / game:GetService("GuiService").ScreenSize.Y)
+        mainFrame.Position = UDim2.new(newX, 0, newY, 0)
+    end
+end)
+
+-- Hidden GUI (appears when main frame is hidden)
+local hiddenFrame = Instance.new("Frame")
+hiddenFrame.Name = "HiddenFrame"
+hiddenFrame.Size = UDim2.new(0, 50, 0, 50)
+hiddenFrame.Position = UDim2.new(1, -60, 0, 10)
+hiddenFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+hiddenFrame.BackgroundTransparency = 0.15
+hiddenFrame.BorderSizePixel = 0
+hiddenFrame.Visible = false
+hiddenFrame.Parent = screenGui
+
+local hiddenCorner = Instance.new("UICorner")
+hiddenCorner.CornerRadius = UDim.new(1, 0)
+hiddenCorner.Parent = hiddenFrame
+
+local showButton = Instance.new("ImageButton")
+showButton.Size = UDim2.new(1, 0, 1, 0)
+showButton.BackgroundTransparency = 1
+showButton.Parent = hiddenFrame
+
+local showIcon = Instance.new("TextLabel")
+showIcon.Size = UDim2.new(1, 0, 1, 0)
+showIcon.BackgroundTransparency = 1
+showIcon.Text = "ESP"
+showIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+showIcon.TextSize = 14
+showIcon.TextScaled = true
+showIcon.Font = Enum.Font.GothamBold
+showIcon.Parent = showButton
+
+-- Dragging for hidden frame
+local hiddenDragging = false
+local hiddenDragStart = nil
+local hiddenStartPos = nil
+
+hiddenFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        hiddenDragging = true
+        hiddenDragStart = Vector2.new(input.Position.X, input.Position.Y)
+        hiddenStartPos = hiddenFrame.Position
+    end
+end)
+
+hiddenFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        hiddenDragging = false
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if hiddenDragging and input.UserInputType == Enum.UserInputType.Touch then
+        local delta = Vector2.new(input.Position.X, input.Position.Y) - hiddenDragStart
+        local newX = hiddenStartPos.X.Scale + (delta.X / game:GetService("GuiService").ScreenSize.X)
+        local newY = hiddenStartPos.Y.Scale + (delta.Y / game:GetService("GuiService").ScreenSize.Y)
+        hiddenFrame.Position = UDim2.new(newX, 0, newY, 0)
+    end
+end)
+
+--------------------------------------------------------------------
+-- ESP System
+local Holder = Instance.new("Folder", game.CoreGui)
+Holder.Name = "ESP"
+
+local Box = Instance.new("BoxHandleAdornment")
+Box.Name = "nilBox"
+Box.Size = Vector3.new(1, 2, 1)
+Box.Color3 = Color3.new(100 / 255, 100 / 255, 100 / 255)
+Box.Transparency = 0.7
+Box.ZIndex = 0
+Box.AlwaysOnTop = false
+Box.Visible = false
+
+local NameTag = Instance.new("BillboardGui")
+NameTag.Name = "nilNameTag"
+NameTag.Enabled = false
+NameTag.Size = UDim2.new(0, 200, 0, 50)
+NameTag.AlwaysOnTop = true
+NameTag.StudsOffset = Vector3.new(0, 1.8, 0)
+local Tag = Instance.new("TextLabel", NameTag)
+Tag.Name = "Tag"
+Tag.BackgroundTransparency = 1
+Tag.Position = UDim2.new(0, -50, 0, 0)
+Tag.Size = UDim2.new(0, 300, 0, 20)
+Tag.TextSize = 15
+Tag.TextColor3 = Color3.new(100 / 255, 100 / 255, 100 / 255)
+Tag.TextStrokeColor3 = Color3.new(0 / 255, 0 / 255, 0 / 255)
+Tag.TextStrokeTransparency = 0.4
+Tag.Text = "nil"
+Tag.Font = Enum.Font.SourceSansBold
+Tag.TextScaled = false
+
+local LoadCharacter = function(v)
+	repeat wait() until v.Character ~= nil
+	v.Character:WaitForChild("Humanoid")
+	local vHolder = Holder:FindFirstChild(v.Name)
+	vHolder:ClearAllChildren()
+	local b = Box:Clone()
+	b.Name = v.Name .. "Box"
+	b.Adornee = v.Character
+	b.Parent = vHolder
+	local t = NameTag:Clone()
+	t.Name = v.Name .. "NameTag"
+	t.Enabled = true
+	t.Parent = vHolder
+	t.Adornee = v.Character:WaitForChild("Head", 5)
+	if not t.Adornee then
+		return UnloadCharacter(v)
+	end
+	t.Tag.Text = v.Name
+	b.Color3 = Color3.new(v.TeamColor.r, v.TeamColor.g, v.TeamColor.b)
+	t.Tag.TextColor3 = Color3.new(v.TeamColor.r, v.TeamColor.g, v.TeamColor.b)
+	local Update
+	local UpdateNameTag = function()
+		if not pcall(function()
+			v.Character.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			local maxh = math.floor(v.Character.Humanoid.MaxHealth)
+			local h = math.floor(v.Character.Humanoid.Health)
+		end) then
+			Update:Disconnect()
+		end
+	end
+	UpdateNameTag()
+	Update = v.Character.Humanoid.Changed:Connect(UpdateNameTag)
+end
+
+local UnloadCharacter = function(v)
+	local vHolder = Holder:FindFirstChild(v.Name)
+	if vHolder and (vHolder:FindFirstChild(v.Name .. "Box") ~= nil or vHolder:FindFirstChild(v.Name .. "NameTag") ~= nil) then
+		vHolder:ClearAllChildren()
+	end
+end
+
+local LoadPlayer = function(v)
+	local vHolder = Instance.new("Folder", Holder)
+	vHolder.Name = v.Name
+	v.CharacterAdded:Connect(function()
+		pcall(LoadCharacter, v)
+	end)
+	v.CharacterRemoving:Connect(function()
+		pcall(UnloadCharacter, v)
+	end)
+	v.Changed:Connect(function(prop)
+		if prop == "TeamColor" then
+			UnloadCharacter(v)
+			wait()
+			LoadCharacter(v)
+		end
+	end)
+	LoadCharacter(v)
+end
+
+local UnloadPlayer = function(v)
+	UnloadCharacter(v)
+	local vHolder = Holder:FindFirstChild(v.Name)
+	if vHolder then
+		vHolder:Destroy()
+	end
+end
+
+for i,v in pairs(game:GetService("Players"):GetPlayers()) do
+	spawn(function() pcall(LoadPlayer, v) end)
+end
+
+game:GetService("Players").PlayerAdded:Connect(function(v)
+	pcall(LoadPlayer, v)
+end)
+
+game:GetService("Players").PlayerRemoving:Connect(function(v)
+	pcall(UnloadPlayer, v)
+end)
+
+game:GetService("Players").LocalPlayer.NameDisplayDistance = 0
+
+if _G.Reantheajfdfjdgs then
+    return
+end
+
+_G.Reantheajfdfjdgs = ":suifayhgvsdghfsfkajewfrhk321rk213kjrgkhj432rj34f67df"
+
+local players = game:GetService("Players")
+local plr = players.LocalPlayer
+
+function esp(target, color)
+    if target.Character then
+        if not target.Character:FindFirstChild("GetReal") then
+            local highlight = Instance.new("Highlight")
+            highlight.RobloxLocked = true
+            highlight.Name = "GetReal"
+            highlight.Adornee = target.Character
+            highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            highlight.FillColor = color
+            highlight.Parent = target.Character
+        else
+            target.Character.GetReal.FillColor = color
+        end
+    end
+end
+
+function hideAllNameTags()
+    for i, v in pairs(players:GetPlayers()) do
+        if v ~= plr then
+            local vHolder = Holder:FindFirstChild(v.Name)
+            if vHolder then
+                local nameTag = vHolder:FindFirstChild(v.Name .. "NameTag")
+                if nameTag then
+                    nameTag.Enabled = false
+                end
+            end
+        end
+    end
+end
+
+function showAllNameTags()
+    for i, v in pairs(players:GetPlayers()) do
+        if v ~= plr then
+            local vHolder = Holder:FindFirstChild(v.Name)
+            if vHolder then
+                local nameTag = vHolder:FindFirstChild(v.Name .. "NameTag")
+                if nameTag then
+                    nameTag.Enabled = true
+                end
+            end
+        end
+    end
+end
+
+function removeAllHighlights()
+    for i, v in pairs(players:GetPlayers()) do
+        if v.Character and v.Character:FindFirstChild("GetReal") then
+            v.Character.GetReal:Destroy()
+        end
+    end
+end
+
+local espEnabled = true
+local espLoop
+
+function startESPLoop()
+    if espLoop then return end
+    espLoop = task.spawn(function()
+        while espEnabled do
+            for i, v in pairs(players:GetPlayers()) do
+                if v ~= plr then
+                    esp(v, _G.UseTeamColor and v.TeamColor.Color or ((plr.TeamColor == v.TeamColor) and _G.FriendColor or _G.EnemyColor))
+                end
+            end
+            task.wait()
+        end
+    end)
+end
+
+function stopESPLoop()
+    if espLoop then
+        task.cancel(espLoop)
+        espLoop = nil
+    end
+    removeAllHighlights()
+    hideAllNameTags()
+end
+
+function toggleESP()
+    espEnabled = not espEnabled
+    if espEnabled then
+        showAllNameTags()
+        startESPLoop()
+        statusText.Text = "ESP: ON"
+        statusText.TextColor3 = Color3.fromRGB(0, 255, 0)
+        toggleButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    else
+        stopESPLoop()
+        statusText.Text = "ESP: OFF"
+        statusText.TextColor3 = Color3.fromRGB(255, 0, 0)
+        toggleButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    end
+end
+
+startESPLoop()
+
+-- GUI Button Functionality
+toggleButton.MouseButton1Click:Connect(function()
+    toggleESP()
+end)
+
+local hidden = false
+hideButton.MouseButton1Click:Connect(function()
+    hidden = true
+    mainFrame.Visible = false
+    hiddenFrame.Visible = true
+end)
+
+showButton.MouseButton1Click:Connect(function()
+    hidden = false
+    mainFrame.Visible = true
+    hiddenFrame.Visible = false
+end)
+
+-- Smooth angle effect on buttons (subtle animation)
+local TweenService = game:GetService("TweenService")
+
+local function animateButton(button, scale)
+    local tween = TweenService:Create(button, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        BackgroundTransparency = scale
+    })
+    tween:Play()
+end
+
+toggleButton.MouseButton1Down:Connect(function()
+    animateButton(toggleButton, 0.5)
+end)
+
+toggleButton.MouseButton1Up:Connect(function()
+    animateButton(toggleButton, 0.2)
+end)
+
+hideButton.MouseButton1Down:Connect(function()
+    animateButton(hideButton, 0.6)
+end)
+
+hideButton.MouseButton1Up:Connect(function()
+    animateButton(hideButton, 0.3)
+end)
+
+showButton.MouseButton1Down:Connect(function()
+    animateButton(showButton, 0.5)
+end)
+
+showButton.MouseButton1Up:Connect(function()
+    animateButton(showButton, 0)
+end)
