@@ -1,0 +1,706 @@
+_G.FriendColor = Color3.fromRGB(0, 0, 255)
+_G.EnemyColor = Color3.fromRGB(255, 0, 0)
+_G.UseTeamColor = true
+
+--------------------------------------------------------------------
+-- Create Main GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ESPController"
+screenGui.Parent = game.CoreGui
+screenGui.ResetOnSpawn = false
+
+-- Main Frame (Draggable)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 350, 0, 450)
+mainFrame.Position = UDim2.new(0.5, -175, 0.5, -225)
+mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+mainFrame.BackgroundTransparency = 0.1
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Smooth corners
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 20)
+uiCorner.Parent = mainFrame
+
+-- Title bar for dragging
+local titleBar = Instance.new("Frame")
+titleBar.Name = "TitleBar"
+titleBar.Size = UDim2.new(1, 0, 0, 50)
+titleBar.Position = UDim2.new(0, 0, 0, 0)
+titleBar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+titleBar.BackgroundTransparency = 0.3
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local titleBarCorner = Instance.new("UICorner")
+titleBarCorner.CornerRadius = UDim.new(0, 20)
+titleBarCorner.Parent = titleBar
+
+-- Title text
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.new(1, -100, 1, 0)
+titleLabel.Position = UDim2.new(0, 15, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "ESP CONTROLLER [T]"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 18
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.Parent = titleBar
+
+-- Close Button (X)
+local closeButton = Instance.new("ImageButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0, 35, 0, 35)
+closeButton.Position = UDim2.new(1, -45, 0, 8)
+closeButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+closeButton.BackgroundTransparency = 0.2
+closeButton.BorderSizePixel = 0
+closeButton.Parent = titleBar
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(1, 0)
+closeCorner.Parent = closeButton
+
+local closeIcon = Instance.new("TextLabel")
+closeIcon.Size = UDim2.new(1, 0, 1, 0)
+closeIcon.BackgroundTransparency = 1
+closeIcon.Text = "✕"
+closeIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeIcon.TextSize = 20
+closeIcon.TextScaled = true
+closeIcon.Font = Enum.Font.GothamBold
+closeIcon.Parent = closeButton
+
+-- Minimize Button
+local minimizeButton = Instance.new("ImageButton")
+minimizeButton.Name = "MinimizeButton"
+minimizeButton.Size = UDim2.new(0, 35, 0, 35)
+minimizeButton.Position = UDim2.new(1, -90, 0, 8)
+minimizeButton.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+minimizeButton.BackgroundTransparency = 0.2
+minimizeButton.BorderSizePixel = 0
+minimizeButton.Parent = titleBar
+
+local minimizeCorner = Instance.new("UICorner")
+minimizeCorner.CornerRadius = UDim.new(1, 0)
+minimizeCorner.Parent = minimizeButton
+
+local minimizeIcon = Instance.new("TextLabel")
+minimizeIcon.Size = UDim2.new(1, 0, 1, 0)
+minimizeIcon.BackgroundTransparency = 1
+minimizeIcon.Text = "−"
+minimizeIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeIcon.TextSize = 24
+minimizeIcon.TextScaled = true
+minimizeIcon.Font = Enum.Font.GothamBold
+minimizeIcon.Parent = minimizeButton
+
+-- Tab buttons
+local espTabBtn = Instance.new("TextButton")
+espTabBtn.Size = UDim2.new(0, 165, 0, 40)
+espTabBtn.Position = UDim2.new(0, 10, 0, 60)
+espTabBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+espTabBtn.BackgroundTransparency = 0.2
+espTabBtn.BorderSizePixel = 0
+espTabBtn.Text = "ESP CONTROL"
+espTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+espTabBtn.TextSize = 14
+espTabBtn.Font = Enum.Font.GothamBold
+espTabBtn.Parent = mainFrame
+
+local espTabCorner = Instance.new("UICorner")
+espTabCorner.CornerRadius = UDim.new(0, 8)
+espTabCorner.Parent = espTabBtn
+
+local genTabBtn = Instance.new("TextButton")
+genTabBtn.Size = UDim2.new(0, 165, 0, 40)
+genTabBtn.Position = UDim2.new(1, -175, 0, 60)
+genTabBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+genTabBtn.BackgroundTransparency = 0.2
+genTabBtn.BorderSizePixel = 0
+genTabBtn.Text = "GENERATORS"
+genTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+genTabBtn.TextSize = 14
+genTabBtn.Font = Enum.Font.GothamBold
+genTabBtn.Parent = mainFrame
+
+local genTabCorner = Instance.new("UICorner")
+genTabCorner.CornerRadius = UDim.new(0, 8)
+genTabCorner.Parent = genTabBtn
+
+-- ESP Panel
+local espPanel = Instance.new("Frame")
+espPanel.Name = "ESPPanel"
+espPanel.Size = UDim2.new(1, -20, 0, 330)
+espPanel.Position = UDim2.new(0, 10, 0, 110)
+espPanel.BackgroundTransparency = 1
+espPanel.BorderSizePixel = 0
+espPanel.Parent = mainFrame
+
+-- ESP Status
+local statusText = Instance.new("TextLabel")
+statusText.Size = UDim2.new(1, 0, 0, 40)
+statusText.Position = UDim2.new(0, 0, 0, 10)
+statusText.BackgroundTransparency = 1
+statusText.Text = "⚡ ESP STATUS: OFF"
+statusText.TextColor3 = Color3.fromRGB(255, 0, 0)
+statusText.TextSize = 16
+statusText.TextXAlignment = Enum.TextXAlignment.Center
+statusText.Font = Enum.Font.GothamBold
+statusText.Parent = espPanel
+
+-- Hotkey hint
+local hotkeyHint = Instance.new("TextLabel")
+hotkeyHint.Size = UDim2.new(1, 0, 0, 20)
+hotkeyHint.Position = UDim2.new(0, 0, 0, 50)
+hotkeyHint.BackgroundTransparency = 1
+hotkeyHint.Text = "💻 Press 'T' key to toggle ESP"
+hotkeyHint.TextColor3 = Color3.fromRGB(200, 200, 100)
+hotkeyHint.TextSize = 12
+hotkeyHint.TextXAlignment = Enum.TextXAlignment.Center
+hotkeyHint.Font = Enum.Font.Gotham
+hotkeyHint.Parent = espPanel
+
+-- Toggle ESP Button
+local toggleESPBtn = Instance.new("TextButton")
+toggleESPBtn.Size = UDim2.new(1, -40, 0, 50)
+toggleESPBtn.Position = UDim2.new(0, 20, 0, 80)
+toggleESPBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+toggleESPBtn.BackgroundTransparency = 0.2
+toggleESPBtn.BorderSizePixel = 0
+toggleESPBtn.Text = "ENABLE ESP"
+toggleESPBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleESPBtn.TextSize = 16
+toggleESPBtn.Font = Enum.Font.GothamBold
+toggleESPBtn.Parent = espPanel
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 10)
+toggleCorner.Parent = toggleESPBtn
+
+-- Color Settings Label
+local colorLabel = Instance.new("TextLabel")
+colorLabel.Size = UDim2.new(1, 0, 0, 30)
+colorLabel.Position = UDim2.new(0, 0, 0, 150)
+colorLabel.BackgroundTransparency = 1
+colorLabel.Text = "COLOR SETTINGS"
+colorLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+colorLabel.TextSize = 14
+colorLabel.TextXAlignment = Enum.TextXAlignment.Center
+colorLabel.Font = Enum.Font.GothamBold
+colorLabel.Parent = espPanel
+
+-- Friend Color Button
+local friendColorBtn = Instance.new("TextButton")
+friendColorBtn.Size = UDim2.new(0, 145, 0, 40)
+friendColorBtn.Position = UDim2.new(0, 20, 0, 190)
+friendColorBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 255)
+friendColorBtn.BackgroundTransparency = 0.3
+friendColorBtn.BorderSizePixel = 0
+friendColorBtn.Text = "Friend Color"
+friendColorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+friendColorBtn.TextSize = 13
+friendColorBtn.Font = Enum.Font.GothamBold
+friendColorBtn.Parent = espPanel
+
+local friendCorner = Instance.new("UICorner")
+friendCorner.CornerRadius = UDim.new(0, 8)
+friendCorner.Parent = friendColorBtn
+
+-- Enemy Color Button
+local enemyColorBtn = Instance.new("TextButton")
+enemyColorBtn.Size = UDim2.new(0, 145, 0, 40)
+enemyColorBtn.Position = UDim2.new(1, -165, 0, 190)
+enemyColorBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+enemyColorBtn.BackgroundTransparency = 0.3
+enemyColorBtn.BorderSizePixel = 0
+enemyColorBtn.Text = "Enemy Color"
+enemyColorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+enemyColorBtn.TextSize = 13
+enemyColorBtn.Font = Enum.Font.GothamBold
+enemyColorBtn.Parent = espPanel
+
+local enemyCorner = Instance.new("UICorner")
+enemyCorner.CornerRadius = UDim.new(0, 8)
+enemyCorner.Parent = enemyColorBtn
+
+-- Team Color Toggle
+local teamColorToggle = Instance.new("TextButton")
+teamColorToggle.Size = UDim2.new(1, -40, 0, 40)
+teamColorToggle.Position = UDim2.new(0, 20, 0, 250)
+teamColorToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+teamColorToggle.BackgroundTransparency = 0.2
+teamColorToggle.BorderSizePixel = 0
+teamColorToggle.Text = "Use Team Color: ON"
+teamColorToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+teamColorToggle.TextSize = 14
+teamColorToggle.Font = Enum.Font.GothamBold
+teamColorToggle.Parent = espPanel
+
+local teamCorner = Instance.new("UICorner")
+teamCorner.CornerRadius = UDim.new(0, 8)
+teamCorner.Parent = teamColorToggle
+
+-- Generators Panel (Coming Soon)
+local genPanel = Instance.new("Frame")
+genPanel.Name = "GenPanel"
+genPanel.Size = UDim2.new(1, -20, 0, 330)
+genPanel.Position = UDim2.new(0, 10, 0, 110)
+genPanel.BackgroundTransparency = 1
+genPanel.BorderSizePixel = 0
+genPanel.Visible = false
+genPanel.Parent = mainFrame
+
+-- Coming Soon Text
+local comingSoonText = Instance.new("TextLabel")
+comingSoonText.Size = UDim2.new(1, 0, 0, 50)
+comingSoonText.Position = UDim2.new(0, 0, 0, 100)
+comingSoonText.BackgroundTransparency = 1
+comingSoonText.Text = "🔜 COMING SOON 🔜"
+comingSoonText.TextColor3 = Color3.fromRGB(255, 200, 100)
+comingSoonText.TextSize = 24
+comingSoonText.TextXAlignment = Enum.TextXAlignment.Center
+comingSoonText.Font = Enum.Font.GothamBold
+comingSoonText.Parent = genPanel
+
+local comingSoonSub = Instance.new("TextLabel")
+comingSoonSub.Size = UDim2.new(1, 0, 0, 30)
+comingSoonSub.Position = UDim2.new(0, 0, 0, 160)
+comingSoonSub.BackgroundTransparency = 1
+comingSoonSub.Text = "Generator ESP & Teleports"
+comingSoonSub.TextColor3 = Color3.fromRGB(150, 150, 150)
+comingSoonSub.TextSize = 16
+comingSoonSub.TextXAlignment = Enum.TextXAlignment.Center
+comingSoonSub.Font = Enum.Font.Gotham
+comingSoonSub.Parent = genPanel
+
+local comingSoonIcon = Instance.new("TextLabel")
+comingSoonIcon.Size = UDim2.new(1, 0, 0, 60)
+comingSoonIcon.Position = UDim2.new(0, 0, 0, 200)
+comingSoonIcon.BackgroundTransparency = 1
+comingSoonIcon.Text = "⚙️"
+comingSoonIcon.TextColor3 = Color3.fromRGB(100, 100, 100)
+comingSoonIcon.TextSize = 40
+comingSoonIcon.TextXAlignment = Enum.TextXAlignment.Center
+comingSoonIcon.Font = Enum.Font.GothamBold
+comingSoonIcon.Parent = genPanel
+
+-- Drag functionality for main frame (using title bar)
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = Vector2.new(input.Position.X, input.Position.Y)
+        startPos = mainFrame.Position
+    end
+end)
+
+titleBar.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
+        local newX = startPos.X.Scale + (delta.X / game:GetService("GuiService").ScreenSize.X)
+        local newY = startPos.Y.Scale + (delta.Y / game:GetService("GuiService").ScreenSize.Y)
+        mainFrame.Position = UDim2.new(newX, 0, newY, 0)
+    end
+end)
+
+-- Minimized Frame (movable)
+local minimizedFrame = Instance.new("Frame")
+minimizedFrame.Name = "MinimizedFrame"
+minimizedFrame.Size = UDim2.new(0, 60, 0, 60)
+minimizedFrame.Position = UDim2.new(1, -80, 0, 100)
+minimizedFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+minimizedFrame.BackgroundTransparency = 0.1
+minimizedFrame.BorderSizePixel = 0
+minimizedFrame.Visible = false
+minimizedFrame.Parent = screenGui
+
+local minimizedCorner = Instance.new("UICorner")
+minimizedCorner.CornerRadius = UDim.new(1, 0)
+minimizedCorner.Parent = minimizedFrame
+
+local restoreButton = Instance.new("ImageButton")
+restoreButton.Size = UDim2.new(1, 0, 1, 0)
+restoreButton.BackgroundTransparency = 1
+restoreButton.Parent = minimizedFrame
+
+local espIcon = Instance.new("TextLabel")
+espIcon.Size = UDim2.new(1, 0, 1, 0)
+espIcon.BackgroundTransparency = 1
+espIcon.Text = "⚡"
+espIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
+espIcon.TextSize = 30
+espIcon.TextScaled = true
+espIcon.Font = Enum.Font.GothamBold
+espIcon.Parent = restoreButton
+
+local statusIcon = Instance.new("TextLabel")
+statusIcon.Size = UDim2.new(0, 12, 0, 12)
+statusIcon.Position = UDim2.new(0.7, 0, 0.7, 0)
+statusIcon.BackgroundTransparency = 1
+statusIcon.Text = "●"
+statusIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
+statusIcon.TextSize = 12
+statusIcon.Parent = minimizedFrame
+
+-- Dragging for minimized frame
+local minimizedDragging = false
+local minimizedDragStart = nil
+local minimizedStartPos = nil
+
+minimizedFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        minimizedDragging = true
+        minimizedDragStart = Vector2.new(input.Position.X, input.Position.Y)
+        minimizedStartPos = minimizedFrame.Position
+    end
+end)
+
+minimizedFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        minimizedDragging = false
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if minimizedDragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = Vector2.new(input.Position.X, input.Position.Y) - minimizedDragStart
+        local newX = minimizedStartPos.X.Scale + (delta.X / game:GetService("GuiService").ScreenSize.X)
+        local newY = minimizedStartPos.Y.Scale + (delta.Y / game:GetService("GuiService").ScreenSize.Y)
+        minimizedFrame.Position = UDim2.new(newX, 0, newY, 0)
+    end
+end)
+
+--------------------------------------------------------------------
+-- ESP System (Optimized - No Lag)
+local Holder = Instance.new("Folder", game.CoreGui)
+Holder.Name = "ESP"
+
+local players = game:GetService("Players")
+local plr = players.LocalPlayer
+
+local espEnabled = false -- START WITH ESP OFF
+local espLoop = nil
+local highlightCache = {}
+
+-- Optimized function to add highlight
+function addHighlight(target, color)
+    if not target.Character then return end
+    
+    local character = target.Character
+    local highlight = highlightCache[target]
+    
+    if not highlight or not highlight.Parent then
+        highlight = Instance.new("Highlight")
+        highlight.Name = "ESP_Highlight"
+        highlight.RobloxLocked = true
+        highlight.Adornee = character
+        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        highlight.Parent = character
+        highlightCache[target] = highlight
+    end
+    
+    highlight.FillColor = color
+    highlight.Enabled = true
+end
+
+-- Optimized function to remove highlight
+function removeHighlight(target)
+    local highlight = highlightCache[target]
+    if highlight then
+        highlight:Destroy()
+        highlightCache[target] = nil
+    end
+end
+
+-- Remove all highlights
+function removeAllHighlights()
+    for target, highlight in pairs(highlightCache) do
+        if highlight then
+            highlight:Destroy()
+        end
+    end
+    highlightCache = {}
+end
+
+-- Optimized ESP loop (runs every 0.2 seconds instead of every frame)
+function startESPLoop()
+    if espLoop then return end
+    
+    espLoop = task.spawn(function()
+        while espEnabled do
+            local playersList = players:GetPlayers()
+            local plrTeam = plr.TeamColor
+            
+            for i = 1, #playersList do
+                local v = playersList[i]
+                if v ~= plr and v.Character then
+                    local color
+                    if _G.UseTeamColor then
+                        color = v.TeamColor.Color
+                    else
+                        color = (plrTeam == v.TeamColor) and _G.FriendColor or _G.EnemyColor
+                    end
+                    addHighlight(v, color)
+                end
+            end
+            
+            -- Remove highlights for players that shouldn't have them
+            for target, highlight in pairs(highlightCache) do
+                if not target.Parent or target == plr or not target.Character then
+                    removeHighlight(target)
+                end
+            end
+            
+            task.wait(0.2) -- Update every 0.2 seconds to reduce lag
+        end
+    end)
+end
+
+function stopESPLoop()
+    if espLoop then
+        task.cancel(espLoop)
+        espLoop = nil
+    end
+    removeAllHighlights()
+end
+
+function toggleESP()
+    espEnabled = not espEnabled
+    
+    if espEnabled then
+        startESPLoop()
+        statusText.Text = "⚡ ESP STATUS: ACTIVE"
+        statusText.TextColor3 = Color3.fromRGB(0, 255, 0)
+        toggleESPBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+        toggleESPBtn.Text = "DISABLE ESP"
+        statusIcon.TextColor3 = Color3.fromRGB(0, 255, 0)
+        espIcon.TextColor3 = Color3.fromRGB(0, 255, 0)
+    else
+        stopESPLoop()
+        statusText.Text = "💀 ESP STATUS: OFF"
+        statusText.TextColor3 = Color3.fromRGB(255, 0, 0)
+        toggleESPBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+        toggleESPBtn.Text = "ENABLE ESP"
+        statusIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
+        espIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
+    end
+end
+
+-- Tab switching
+espTabBtn.MouseButton1Click:Connect(function()
+    espPanel.Visible = true
+    genPanel.Visible = false
+    espTabBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    genTabBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+end)
+
+genTabBtn.MouseButton1Click:Connect(function()
+    espPanel.Visible = false
+    genPanel.Visible = true
+    espTabBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+    genTabBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+end)
+
+-- Color picker functionality
+local function createColorPicker(currentColor, callback)
+    local colorFrame = Instance.new("Frame")
+    colorFrame.Size = UDim2.new(0, 280, 0, 250)
+    colorFrame.Position = UDim2.new(0.5, -140, 0.5, -125)
+    colorFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    colorFrame.BackgroundTransparency = 0.1
+    colorFrame.BorderSizePixel = 0
+    colorFrame.Parent = screenGui
+    
+    local colorCorner = Instance.new("UICorner")
+    colorCorner.CornerRadius = UDim.new(0, 12)
+    colorCorner.Parent = colorFrame
+    
+    local colors = {
+        {Color3.fromRGB(255, 0, 0), "Red"},
+        {Color3.fromRGB(0, 255, 0), "Green"},
+        {Color3.fromRGB(0, 0, 255), "Blue"},
+        {Color3.fromRGB(255, 255, 0), "Yellow"},
+        {Color3.fromRGB(255, 0, 255), "Purple"},
+        {Color3.fromRGB(0, 255, 255), "Cyan"},
+        {Color3.fromRGB(255, 165, 0), "Orange"},
+        {Color3.fromRGB(255, 192, 203), "Pink"},
+        {Color3.fromRGB(255, 255, 255), "White"},
+        {Color3.fromRGB(128, 128, 128), "Gray"}
+    }
+    
+    local yOffset = 10
+    local row = 0
+    for i, colorData in pairs(colors) do
+        local colorBtn = Instance.new("TextButton")
+        colorBtn.Size = UDim2.new(0, 85, 0, 40)
+        colorBtn.Position = UDim2.new((i % 2 == 1 and 0.05) or 0.52, 0, 0, yOffset + (row * 45))
+        colorBtn.BackgroundColor3 = colorData[1]
+        colorBtn.BackgroundTransparency = 0.3
+        colorBtn.BorderSizePixel = 0
+        colorBtn.Text = colorData[2]
+        colorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        colorBtn.TextSize = 12
+        colorBtn.Font = Enum.Font.GothamBold
+        colorBtn.Parent = colorFrame
+        
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 6)
+        btnCorner.Parent = colorBtn
+        
+        colorBtn.MouseButton1Click:Connect(function()
+            callback(colorData[1])
+            colorFrame:Destroy()
+        end)
+        
+        if i % 2 == 0 then
+            row = row + 1
+        end
+    end
+    
+    local closeColorBtn = Instance.new("TextButton")
+    closeColorBtn.Size = UDim2.new(0, 100, 0, 35)
+    closeColorBtn.Position = UDim2.new(0.5, -50, 1, -45)
+    closeColorBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+    closeColorBtn.BackgroundTransparency = 0.2
+    closeColorBtn.BorderSizePixel = 0
+    closeColorBtn.Text = "Cancel"
+    closeColorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeColorBtn.TextSize = 14
+    closeColorBtn.Font = Enum.Font.GothamBold
+    closeColorBtn.Parent = colorFrame
+    
+    local closeCornerBtn = Instance.new("UICorner")
+    closeCornerBtn.CornerRadius = UDim.new(0, 6)
+    closeCornerBtn.Parent = closeColorBtn
+    
+    closeColorBtn.MouseButton1Click:Connect(function()
+        colorFrame:Destroy()
+    end)
+end
+
+friendColorBtn.MouseButton1Click:Connect(function()
+    createColorPicker(_G.FriendColor, function(color)
+        _G.FriendColor = color
+        friendColorBtn.BackgroundColor3 = color
+    end)
+end)
+
+enemyColorBtn.MouseButton1Click:Connect(function()
+    createColorPicker(_G.EnemyColor, function(color)
+        _G.EnemyColor = color
+        enemyColorBtn.BackgroundColor3 = color
+    end)
+end)
+
+local teamColorActive = true
+teamColorToggle.MouseButton1Click:Connect(function()
+    teamColorActive = not teamColorActive
+    _G.UseTeamColor = teamColorActive
+    if teamColorActive then
+        teamColorToggle.Text = "Use Team Color: ON"
+        teamColorToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    else
+        teamColorToggle.Text = "Use Team Color: OFF"
+        teamColorToggle.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    end
+end)
+
+-- GUI Button Functionality
+toggleESPBtn.MouseButton1Click:Connect(function()
+    toggleESP()
+end)
+
+-- Close button
+closeButton.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+    espEnabled = false
+    stopESPLoop()
+end)
+
+-- Minimize button
+local minimized = false
+minimizeButton.MouseButton1Click:Connect(function()
+    minimized = true
+    mainFrame.Visible = false
+    minimizedFrame.Visible = true
+end)
+
+-- Restore button
+restoreButton.MouseButton1Click:Connect(function()
+    minimized = false
+    mainFrame.Visible = true
+    minimizedFrame.Visible = false
+end)
+
+-- PC Keybind (T key)
+local userInputService = game:GetService("UserInputService")
+
+userInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed then
+        if input.KeyCode == Enum.KeyCode.T then
+            toggleESP()
+            
+            -- Visual feedback for keypress
+            toggleESPBtn.BackgroundTransparency = 0.5
+            task.wait(0.1)
+            toggleESPBtn.BackgroundTransparency = 0.2
+        end
+    end
+end)
+
+-- Smooth animations
+local TweenService = game:GetService("TweenService")
+
+local function animateButton(button, transparency)
+    local tween = TweenService:Create(button, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        BackgroundTransparency = transparency
+    })
+    tween:Play()
+end
+
+local buttons = {toggleESPBtn, friendColorBtn, enemyColorBtn, teamColorToggle, espTabBtn, genTabBtn}
+for _, btn in pairs(buttons) do
+    btn.MouseButton1Down:Connect(function()
+        animateButton(btn, 0.5)
+    end)
+    btn.MouseButton1Up:Connect(function()
+        animateButton(btn, 0.2)
+    end)
+end
+
+closeButton.MouseButton1Down:Connect(function()
+    animateButton(closeButton, 0.5)
+end)
+closeButton.MouseButton1Up:Connect(function()
+    animateButton(closeButton, 0.2)
+end)
+
+minimizeButton.MouseButton1Down:Connect(function()
+    animateButton(minimizeButton, 0.5)
+end)
+minimizeButton.MouseButton1Up:Connect(function()
+    animateButton(minimizeButton, 0.2)
+end)
+
+restoreButton.MouseButton1Down:Connect(function()
+    animateButton(restoreButton, 0.5)
+end)
+restoreButton.MouseButton1Up:Connect(function()
+    animateButton(restoreButton, 0)
+end)
+
+print("ESP Controller loaded! ESP is OFF by default. Press 'T' or use the UI to enable.")
